@@ -45,7 +45,7 @@ ml = [
   "torch>=2.4,<3.0",
 ]
 pdf = [
-  "pypdf>=5.0,<7.0",
+  "pypdf>=5.0,<8.0",
 ]
 semantic = [
   "sentence-transformers>=3.0,<6.0",
