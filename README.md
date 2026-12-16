@@ -209,11 +209,3 @@ ruff check backend src apps migrations
 ```
 
 Run migrations against a new database with `alembic upgrade head`; use `alembic downgrade base` only for disposable development databases.
-
-## GitHub reference repositories
-
-Reference repositories are isolated under `references/cloned/` and are not merged wholesale. Run `bash scripts/clone_references.sh --all` for the normal set, or `--all-including-openbb` to also fetch the very large OpenBB repository. Review `references/REPOSITORY_CATALOG.md` and `docs/SOURCES_AND_ATTRIBUTION.md` before reuse.
-
-## Progress
-
-Read `PROJECT_PROGRESS.md` and the latest entry in `BUILD_LOG.md` before resuming. Phase 1–4 source implementations are in place. Phase 5 source, API, UI, migrations, acceptance tests, CI/CD configuration, metrics/tracing, Docker monitoring stack, alert rules, backup/restore scripts and operator/interview documentation are implemented and offline-verified. Live Docker/PostgreSQL/Redis/Celery, browser production build, real backup/restore drill and external security scans must still be verified in a service-enabled CI/deployment environment; they are not claimed as executed in this workspace. Phase 3 includes synchronous and queued document ingestion, bounded chunking, provider-versioned embeddings, hybrid retrieval/MMR, optional pgvector/HNSW and cross-encoder paths, extractive or optional LLM reports with per-sentence claim screening, evidence-preserving checkpoint resume and independent review, queued snapshot/feature-lineage-pinned supervised ML, model comparison and sentiment adapters. The default answer remains extractive; live LLM, LangGraph, learned-embedding and FinBERT model execution is not claimed as validated. PostgreSQL/Redis/Celery/PyArrow runtime and Vite/browser production checks remain deployment validation gates.

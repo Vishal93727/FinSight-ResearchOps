@@ -7,12 +7,12 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from alembic import context
-from sqlalchemy import engine_from_config, pool
+from alembic import context  # noqa: E402
+from sqlalchemy import engine_from_config, pool  # noqa: E402
 
-from finsight.core.config import get_settings
-from finsight.infrastructure.database.base import Base
-from finsight.infrastructure.database import models  # noqa: F401
+from finsight.core.config import get_settings  # noqa: E402
+from finsight.infrastructure.database.base import Base  # noqa: E402
+from finsight.infrastructure.database import models  # noqa: E402, F401
 
 config = context.config
 if config.config_file_name is not None:

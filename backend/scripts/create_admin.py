@@ -8,11 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select
+from sqlalchemy import select  # noqa: E402
 
-from finsight.core.security import ensure_role, hash_password
-from finsight.infrastructure.database.session import SessionLocal
-from finsight.identity.models import User
+from finsight.core.security import ensure_role, hash_password  # noqa: E402
+from finsight.infrastructure.database.session import SessionLocal  # noqa: E402
+from finsight.identity.models import User  # noqa: E402
 
 
 def main() -> int:
