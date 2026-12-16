@@ -8,7 +8,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from alembic import context  # noqa: E402
-from sqlalchemy import engine_from_config, pool  # noqa: E402
+from sqlalchemy import engine_from_config, inspect, pool, text  # noqa: E402
 
 from finsight.core.config import get_settings  # noqa: E402
 from finsight.infrastructure.database.base import Base  # noqa: E402
@@ -19,6 +19,27 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 target_metadata = Base.metadata
+VERSION_COLUMN_LENGTH = 128
+
+
+def _ensure_version_table_capacity(connection) -> None:
+    inspector = inspect(connection)
+    if not inspector.has_table("alembic_version"):
+        connection.execute(text(
+            "CREATE TABLE alembic_version ("
+            f"version_num VARCHAR({VERSION_COLUMN_LENGTH}) NOT NULL, "
+            "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+        ))
+        return
+    version_column = next(
+        (column for column in inspector.get_columns("alembic_version") if column["name"] == "version_num"),
+        None,
+    )
+    current_length = getattr(version_column["type"], "length", None) if version_column else None
+    if current_length is not None and current_length < VERSION_COLUMN_LENGTH:
+        connection.execute(text(
+            f"ALTER TABLE alembic_version ALTER COLUMN version_num TYPE VARCHAR({VERSION_COLUMN_LENGTH})"
+        ))
 
 
 def run_migrations_offline() -> None:
@@ -40,6 +61,9 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
+        if connection.dialect.name == "postgresql":
+            with connection.begin():
+                _ensure_version_table_capacity(connection)
         context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
         with context.begin_transaction():
             context.run_migrations()
