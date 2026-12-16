@@ -30,7 +30,11 @@ def api(client, db_session, monkeypatch):
     def headers(role: str, email: str) -> dict:
         client.post("/api/v1/auth/register", json={"email": email, "full_name": role, "password": PASSWORD})
         user = db_session.scalar(select(User).where(User.email == email))
-        user.roles.append(db_session.scalar(select(Role).where(Role.key == role)))
+        requested_role = db_session.scalar(select(Role).where(Role.key == role))
+        assert user is not None and requested_role is not None
+        if requested_role not in user.roles:
+            user.roles.clear()
+            user.roles.append(requested_role)
         db_session.commit()
         token = client.post("/api/v1/auth/login", data={"username": email, "password": PASSWORD}).json()["access_token"]
         return {"Authorization": f"Bearer {token}"}
