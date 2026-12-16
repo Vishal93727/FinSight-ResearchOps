@@ -6,7 +6,7 @@ BACKUP_FILE="${BACKUP_FILE:?Set BACKUP_FILE to a verified custom-format backup}"
 [[ -f "$BACKUP_FILE" ]] || { echo "Backup file not found." >&2; exit 2; }
 [[ -f "${BACKUP_FILE}.sha256" ]] || { echo "A SHA-256 sidecar is required for destructive restore." >&2; exit 4; }
 command -v pg_restore >/dev/null 2>&1 || { echo "pg_restore is required." >&2; exit 127; }
-"$(dirname "$0")/verify_backup.sh" "$BACKUP_FILE"
+bash "$(dirname "$0")/verify_backup.sh" "$BACKUP_FILE"
 source "$(dirname "$0")/postgres_connection.sh"
 finsight_load_postgres_connection
 trap 'finsight_cleanup_postgres_connection' EXIT

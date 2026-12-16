@@ -34,11 +34,11 @@ export PATH="$TMP/bin:$PATH"
 export DATABASE_URL='postgresql+psycopg://finsight:do-not-leak-this-password@127.0.0.1:5432/finsight?sslmode=disable'
 export BACKUP_DIR="$TMP/backups"
 
-"$ROOT/scripts/backup_postgres.sh" >/dev/null
+bash "$ROOT/scripts/backup_postgres.sh" >/dev/null
 BACKUP_FILE="$(find "$BACKUP_DIR" -maxdepth 1 -name '*.dump' -print -quit)"
 [[ -n "$BACKUP_FILE" ]]
-"$ROOT/scripts/verify_backup.sh" "$BACKUP_FILE" >/dev/null
-BACKUP_FILE="$BACKUP_FILE" CONFIRM_RESTORE=YES "$ROOT/scripts/restore_postgres.sh" >/dev/null
+bash "$ROOT/scripts/verify_backup.sh" "$BACKUP_FILE" >/dev/null
+BACKUP_FILE="$BACKUP_FILE" CONFIRM_RESTORE=YES bash "$ROOT/scripts/restore_postgres.sh" >/dev/null
 
 if grep -Fq 'do-not-leak-this-password' "$ARG_LOG"; then
   echo "Database password leaked into pg_dump/pg_restore process arguments." >&2

@@ -47,15 +47,15 @@ chmod +x "$TMP/bin/docker"
 export PATH="$TMP/bin:$PATH" BACKUP_DIR="$TMP/backups"
 
 # The restore command must refuse to run without explicit confirmation.
-if BACKUP_FILE="$TMP/backups/not-created.tar.gz" "$ROOT/scripts/restore_data_volume.sh" >/dev/null 2>&1; then
+if BACKUP_FILE="$TMP/backups/not-created.tar.gz" bash "$ROOT/scripts/restore_data_volume.sh" >/dev/null 2>&1; then
   echo "Restore unexpectedly accepted without confirmation." >&2
   exit 1
 fi
 
-"$ROOT/scripts/backup_data_volume.sh" >/dev/null
+bash "$ROOT/scripts/backup_data_volume.sh" >/dev/null
 BACKUP_FILE="$(find "$BACKUP_DIR" -maxdepth 1 -name '*.tar.gz' -print -quit)"
 [[ -n "$BACKUP_FILE" ]]
-BACKUP_FILE="$BACKUP_FILE" CONFIRM_RESTORE=YES "$ROOT/scripts/restore_data_volume.sh" >/dev/null
+BACKUP_FILE="$BACKUP_FILE" CONFIRM_RESTORE=YES bash "$ROOT/scripts/restore_data_volume.sh" >/dev/null
 cmp "$TMP/source_data/demo-artifact.txt" "$TMP/restored_data/demo-artifact.txt"
 grep -q 'compose stop api worker' "$DOCKER_LOG"
 echo "app_data volume backup/restore archive round-trip passed with real tar and a mocked Docker volume mount."
